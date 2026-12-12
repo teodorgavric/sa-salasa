@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:sa_salasa/consts/theme_data.dart';
+import 'package:sa_salasa/providers/cart_provider.dart';
+import 'package:sa_salasa/providers/order_provider.dart';
+import 'package:sa_salasa/providers/products_provider.dart';
+import 'package:sa_salasa/providers/salas_provider.dart';
+import 'package:sa_salasa/providers/user_provider.dart';
 import 'package:sa_salasa/screens/home_screen.dart';
 
 void main() {
@@ -11,11 +17,20 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sa salaša',
-      debugShowCheckedModeBanner: false,
-      theme: Styles.themeData(context: context),
-      home: const HomeScreen(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => SalasProvider()),
+        ChangeNotifierProvider(create: (_) => ProductsProvider()),
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => OrderProvider()),
+      ],
+      child: MaterialApp(
+        title: 'Sa salaša',
+        debugShowCheckedModeBanner: false,
+        theme: Styles.themeData(context: context),
+        home: const HomeScreen(),
+      ),
     );
   }
 }
