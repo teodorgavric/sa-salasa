@@ -31,9 +31,17 @@ class ProductsProvider with ChangeNotifier {
       _products.where((p) => p.salasId == salasId).toList();
 
   // Pretraga po nazivu i opisu, bez obzira na velika i mala slova.
-  List<ProductModel> search(String text, {String? category}) {
+  // onlySalasIds ograničava rezultate na date salaše (npr. odobrene).
+  List<ProductModel> search(
+    String text, {
+    String? category,
+    Set<String>? onlySalasIds,
+  }) {
     final query = text.trim().toLowerCase();
     return _products.where((p) {
+      if (onlySalasIds != null && !onlySalasIds.contains(p.salasId)) {
+        return false;
+      }
       if (category != null && p.category != category) return false;
       if (query.isEmpty) return true;
       return p.name.toLowerCase().contains(query) ||
@@ -41,9 +49,14 @@ class ProductsProvider with ChangeNotifier {
     }).toList();
   }
 
-  List<ProductModel> latestProducts(int limit) {
-    final sorted = List.of(_products)
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  List<ProductModel> latestProducts(int limit, {Set<String>? onlySalasIds}) {
+    final sorted =
+        _products
+            .where(
+              (p) => onlySalasIds == null || onlySalasIds.contains(p.salasId),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return sorted.take(limit).toList();
   }
 

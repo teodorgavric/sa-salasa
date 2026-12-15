@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/data/sample_data.dart';
 import 'package:sa_salasa/models/salas_model.dart';
+import 'package:sa_salasa/models/user_model.dart';
 
 class SalasProvider with ChangeNotifier {
   final List<SalasModel> _salasi = List.of(SampleData.salasi);
@@ -12,6 +13,38 @@ class SalasProvider with ChangeNotifier {
 
   List<SalasModel> get pendingSalasi =>
       _salasi.where((s) => s.status == SalasStatus.pending).toList();
+
+  Set<String> get approvedSalasIds => approvedSalasi.map((s) => s.id).toSet();
+
+  // Neodobren salaš vide samo administrator i vlasnik.
+  bool isVisibleTo(SalasModel salas, UserModel? user) {
+    if (salas.status == SalasStatus.approved) return true;
+    if (user == null) return false;
+    return user.role == UserRole.admin || user.id == salas.ownerId;
+  }
+
+  // Odobreni salaši; oni iz preferredCity idu prvi.
+  List<SalasModel> approvedSalasiSorted({String? preferredCity}) {
+    final city = preferredCity?.trim().toLowerCase() ?? '';
+    final list = approvedSalasi;
+    if (city.isEmpty) return list;
+    final fromCity = list.where((s) => s.city.toLowerCase() == city);
+    final others = list.where((s) => s.city.toLowerCase() != city);
+    return [...fromCity, ...others];
+  }
+
+  // Pretraga odobrenih salaša po nazivu i gradu.
+  List<SalasModel> searchApproved(String text) {
+    final query = text.trim().toLowerCase();
+    if (query.isEmpty) return approvedSalasi;
+    return approvedSalasi
+        .where(
+          (s) =>
+              s.name.toLowerCase().contains(query) ||
+              s.city.toLowerCase().contains(query),
+        )
+        .toList();
+  }
 
   SalasModel? findById(String salasId) {
     for (final salas in _salasi) {

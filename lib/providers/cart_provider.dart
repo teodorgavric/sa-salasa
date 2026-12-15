@@ -19,31 +19,37 @@ class CartProvider with ChangeNotifier {
 
   bool isInCart(String productId) => _items.containsKey(productId);
 
+  int quantityInCart(String productId) => _items[productId]?.quantity ?? 0;
+
   // Vraća false (i ne dodaje) ako je proizvod sa drugog salaša.
-  Future<bool> addToCart(ProductModel product) async {
+  // Ukupna količina u korpi ne prelazi stanje na lageru.
+  Future<bool> addToCart(ProductModel product, {int quantity = 1}) async {
     if (_cartSalasId != null && _cartSalasId != product.salasId) {
       return false;
     }
-    if (_items.containsKey(product.id)) {
-      await increaseQuantity(product);
-      return true;
-    }
-    if (product.isSoldOut) return true;
-    _items[product.id] = CartItemModel(
-      id: 'c${DateTime.now().microsecondsSinceEpoch}',
-      productId: product.id,
-      quantity: 1,
+    if (product.isSoldOut || quantity < 1) return true;
+    final existing = _items[product.id];
+    final newQuantity = ((existing?.quantity ?? 0) + quantity).clamp(
+      1,
+      product.quantity,
     );
+    _items[product.id] =
+        existing?.copyWith(quantity: newQuantity) ??
+        CartItemModel(
+          id: 'c${DateTime.now().microsecondsSinceEpoch}',
+          productId: product.id,
+          quantity: newQuantity,
+        );
     _cartSalasId = product.salasId;
     notifyListeners();
     return true;
   }
 
   // Prazni korpu pa dodaje proizvod sa novog salaša.
-  Future<void> replaceCartWith(ProductModel product) async {
+  Future<void> replaceCartWith(ProductModel product, {int quantity = 1}) async {
     _items.clear();
     _cartSalasId = null;
-    await addToCart(product);
+    await addToCart(product, quantity: quantity);
     notifyListeners();
   }
 
