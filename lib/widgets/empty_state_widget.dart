@@ -12,6 +12,8 @@ class EmptyStateWidget extends StatelessWidget {
     this.subtitle,
     this.buttonLabel,
     this.onButtonPressed,
+    this.secondaryButtonLabel,
+    this.onSecondaryButtonPressed,
   });
 
   final IconData icon;
@@ -19,6 +21,8 @@ class EmptyStateWidget extends StatelessWidget {
   final String? subtitle;
   final String? buttonLabel;
   final VoidCallback? onButtonPressed;
+  final String? secondaryButtonLabel;
+  final VoidCallback? onSecondaryButtonPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +41,22 @@ class EmptyStateWidget extends StatelessWidget {
               child: Icon(icon, size: 56, color: AppColors.lightPrimary),
             ),
             const SizedBox(height: 20),
-            TitlesTextWidget(label: title),
+            TitlesTextWidget(label: title, textAlign: TextAlign.center),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
-              SubtitleTextWidget(label: subtitle!),
+              SubtitleTextWidget(label: subtitle!, textAlign: TextAlign.center),
             ],
             if (buttonLabel != null && onButtonPressed != null) ...[
               const SizedBox(height: 24),
               PrimaryButton(label: buttonLabel!, onPressed: onButtonPressed),
+            ],
+            if (secondaryButtonLabel != null &&
+                onSecondaryButtonPressed != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: onSecondaryButtonPressed,
+                child: Text(secondaryButtonLabel!),
+              ),
             ],
           ],
         ),

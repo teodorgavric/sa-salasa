@@ -1,6 +1,9 @@
 class AppConstants {
   static const String appName = 'Sa salaša';
 
+  static const String logoPath = 'assets/images/logo.png';
+  static const String appIconPath = 'assets/images/app_icon.png';
+
   // 1200 -> "1.200 din", 99.5 -> "99,50 din"
   static String formatPrice(double price) {
     final negative = price < 0;

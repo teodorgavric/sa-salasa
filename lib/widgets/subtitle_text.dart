@@ -9,6 +9,7 @@ class SubtitleTextWidget extends StatelessWidget {
     this.fontWeight = FontWeight.normal,
     this.color,
     this.maxLines,
+    this.textAlign,
   });
 
   final String label;
@@ -16,12 +17,14 @@ class SubtitleTextWidget extends StatelessWidget {
   final FontWeight fontWeight;
   final Color? color;
   final int? maxLines;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
     return Text(
       label,
       maxLines: maxLines,
+      textAlign: textAlign,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: fontSize,

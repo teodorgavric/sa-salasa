@@ -7,6 +7,9 @@ import 'package:sa_salasa/providers/order_provider.dart';
 import 'package:sa_salasa/providers/products_provider.dart';
 import 'package:sa_salasa/providers/salas_provider.dart';
 import 'package:sa_salasa/providers/user_provider.dart';
+import 'package:sa_salasa/screens/auth/forgot_password_screen.dart';
+import 'package:sa_salasa/screens/auth/login_screen.dart';
+import 'package:sa_salasa/screens/auth/register_screen.dart';
 import 'package:sa_salasa/screens/root_screen.dart';
 
 void main() {
@@ -30,8 +33,14 @@ class MyApp extends StatelessWidget {
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         theme: Styles.themeData(context: context),
-        home: const RootScreen(),
-        routes: {RootScreen.routeName: (context) => const RootScreen()},
+        home: const LoginScreen(),
+        routes: {
+          RootScreen.routeName: (context) => const RootScreen(),
+          LoginScreen.routeName: (context) => const LoginScreen(),
+          RegisterScreen.routeName: (context) => const RegisterScreen(),
+          ForgotPasswordScreen.routeName: (context) =>
+              const ForgotPasswordScreen(),
+        },
       ),
     );
   }
