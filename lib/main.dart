@@ -18,6 +18,10 @@ import 'package:sa_salasa/screens/inner_screen/orders/orders_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/product_details_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/salas_details_screen.dart';
 import 'package:sa_salasa/screens/root_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/product_form_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/salas_dashboard_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/salas_form_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/salas_orders_screen.dart';
 import 'package:sa_salasa/screens/search_screen.dart';
 
 void main() {
@@ -56,6 +60,11 @@ class MyApp extends StatelessWidget {
           OrdersScreen.routeName: (context) => const OrdersScreen(),
           OrderDetailsScreen.routeName: (context) => const OrderDetailsScreen(),
           EditProfileScreen.routeName: (context) => const EditProfileScreen(),
+          SalasFormScreen.routeName: (context) => const SalasFormScreen(),
+          SalasDashboardScreen.routeName: (context) =>
+              const SalasDashboardScreen(),
+          ProductFormScreen.routeName: (context) => const ProductFormScreen(),
+          SalasOrdersScreen.routeName: (context) => const SalasOrdersScreen(),
           // Argument je id kategorije (ili null).
           SearchScreen.routeName: (context) => SearchScreen(
             initialCategory:

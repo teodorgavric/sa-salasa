@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sa_salasa/consts/app_colors.dart';
+import 'package:sa_salasa/models/salas_model.dart';
 import 'package:sa_salasa/models/user_model.dart';
 import 'package:sa_salasa/providers/cart_provider.dart';
 import 'package:sa_salasa/providers/order_provider.dart';
+import 'package:sa_salasa/providers/salas_provider.dart';
 import 'package:sa_salasa/providers/user_provider.dart';
 import 'package:sa_salasa/screens/auth/login_screen.dart';
 import 'package:sa_salasa/screens/auth/register_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/edit_profile_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/orders/orders_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/salas_dashboard_screen.dart';
+import 'package:sa_salasa/screens/salas_panel/salas_form_screen.dart';
 import 'package:sa_salasa/services/app_functions.dart';
 import 'package:sa_salasa/widgets/empty_state_widget.dart';
+import 'package:sa_salasa/widgets/salas/salas_status_badge.dart';
 import 'package:sa_salasa/widgets/subtitle_text.dart';
 import 'package:sa_salasa/widgets/title_text.dart';
 
@@ -80,6 +85,10 @@ class ProfileScreen extends StatelessWidget {
         .watch<OrderProvider>()
         .ordersForBuyer(user.id)
         .length;
+    final salasId = user.salasId;
+    final salas = salasId == null
+        ? null
+        : context.watch<SalasProvider>().findById(salasId);
 
     return Scaffold(
       appBar: AppBar(title: const TitlesTextWidget(label: 'Profil')),
@@ -94,6 +103,11 @@ class ProfileScreen extends StatelessWidget {
             role: _roleLabel(user.role),
           ),
           const SizedBox(height: 20),
+          // Administrator nema salaš (njegov panel dolazi u koraku 7).
+          if (user.role != UserRole.admin) ...[
+            _SalasTile(salas: salas),
+            const SizedBox(height: 12),
+          ],
           Card(
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -219,6 +233,48 @@ class _ProfileHeader extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// "Otvori svoj salaš" ili "Moj salaš" sa statusom.
+class _SalasTile extends StatelessWidget {
+  const _SalasTile({required this.salas});
+
+  final SalasModel? salas;
+
+  @override
+  Widget build(BuildContext context) {
+    final salas = this.salas;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      color: AppColors.lightPrimary.withValues(alpha: 0.1),
+      child: ListTile(
+        leading: Icon(
+          salas == null ? Icons.add_business_outlined : Icons.agriculture,
+          color: AppColors.lightPrimary,
+        ),
+        title: Text(
+          salas == null ? 'Otvori svoj salaš' : 'Moj salaš',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          salas == null ? 'Prodajte svoje domaće proizvode' : salas.name,
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (salas != null) SalasStatusBadge(status: salas.status),
+            const SizedBox(width: 4),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+        onTap: () => Navigator.of(context).pushNamed(
+          salas == null
+              ? SalasFormScreen.routeName
+              : SalasDashboardScreen.routeName,
         ),
       ),
     );

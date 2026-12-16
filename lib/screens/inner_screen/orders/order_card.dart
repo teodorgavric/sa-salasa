@@ -11,11 +11,14 @@ class OrderCard extends StatelessWidget {
     super.key,
     required this.order,
     required this.salasName,
+    this.buyerName,
     this.onTap,
   });
 
   final OrderModel order;
   final String salasName;
+  // Prikazuje se u porudžbinama salaša.
+  final String? buyerName;
   final VoidCallback? onTap;
 
   @override
@@ -44,7 +47,10 @@ class OrderCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              _IconText(icon: Icons.agriculture_outlined, text: salasName),
+              if (buyerName != null)
+                _IconText(icon: Icons.person_outline, text: buyerName!)
+              else
+                _IconText(icon: Icons.agriculture_outlined, text: salasName),
               const SizedBox(height: 2),
               _IconText(
                 icon: Icons.schedule,

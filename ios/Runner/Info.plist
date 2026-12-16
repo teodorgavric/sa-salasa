@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pristup galeriji je potreban da biste dodali fotografiju proizvoda.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pristup kameri je potreban da biste fotografisali proizvod.</string>
 </dict>
 </plist>

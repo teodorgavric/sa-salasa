@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/data/sample_data.dart';
 import 'package:sa_salasa/models/order_model.dart';
+import 'package:sa_salasa/services/id_generator.dart';
 
 class OrderProvider with ChangeNotifier {
   final List<OrderModel> _orders = List.of(SampleData.orders);
@@ -30,7 +31,7 @@ class OrderProvider with ChangeNotifier {
   }) async {
     final trimmedNote = note?.trim();
     final order = OrderModel(
-      id: 'o${DateTime.now().microsecondsSinceEpoch}',
+      id: IdGenerator.next('o'),
       buyerId: buyerId,
       salasId: salasId,
       items: List.unmodifiable(items),

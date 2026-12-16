@@ -5,11 +5,14 @@ import 'package:sa_salasa/consts/app_constants.dart';
 import 'package:sa_salasa/models/order_model.dart';
 import 'package:sa_salasa/models/user_model.dart';
 import 'package:sa_salasa/providers/order_provider.dart';
+import 'package:sa_salasa/providers/products_provider.dart';
 import 'package:sa_salasa/providers/salas_provider.dart';
 import 'package:sa_salasa/providers/user_provider.dart';
 import 'package:sa_salasa/screens/inner_screen/salas_details_screen.dart';
+import 'package:sa_salasa/services/app_functions.dart';
 import 'package:sa_salasa/widgets/empty_state_widget.dart';
 import 'package:sa_salasa/widgets/orders/status_badge.dart';
+import 'package:sa_salasa/widgets/primary_button.dart';
 import 'package:sa_salasa/widgets/section_header.dart';
 import 'package:sa_salasa/widgets/subtitle_text.dart';
 import 'package:sa_salasa/widgets/title_text.dart';
@@ -19,7 +22,7 @@ class OrderDetailsArgs {
   const OrderDetailsArgs({required this.orderId, this.isSellerView = false});
 
   final String orderId;
-  // Prikaz za proizvođača (dugmad za promenu statusa dolaze u koraku 6).
+  // Prikaz za proizvođača: podaci o kupcu i dugmad za promenu statusa.
   final bool isSellerView;
 }
 
@@ -64,6 +67,12 @@ class OrderDetailsScreen extends StatelessWidget {
       );
     }
 
+    // Dugmad vidi samo vlasnik salaša, i to u režimu proizvođača.
+    final isSeller = args!.isSellerView && user.id == salas?.ownerId;
+    final buyer = isSeller
+        ? context.read<UserProvider>().findById(order.buyerId)
+        : null;
+
     return Scaffold(
       appBar: AppBar(
         title: TitlesTextWidget(
@@ -88,6 +97,12 @@ class OrderDetailsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           _StatusProgress(status: order.status),
           const SizedBox(height: 24),
+          if (isSeller) ...[
+            const SectionHeader(title: 'Kupac'),
+            const SizedBox(height: 4),
+            _BuyerCard(buyer: buyer),
+            const SizedBox(height: 20),
+          ],
           const SectionHeader(title: 'Salaš'),
           const SizedBox(height: 4),
           Card(
@@ -184,6 +199,144 @@ class OrderDetailsScreen extends StatelessWidget {
             fontSize: 13,
           ),
         ],
+      ),
+      bottomNavigationBar: isSeller ? _SellerActions(order: order) : null,
+    );
+  }
+}
+
+class _BuyerCard extends StatelessWidget {
+  const _BuyerCard({required this.buyer});
+
+  final UserModel? buyer;
+
+  @override
+  Widget build(BuildContext context) {
+    final buyer = this.buyer;
+    if (buyer == null) {
+      return const Card(
+        child: ListTile(
+          leading: Icon(Icons.person_off_outlined),
+          title: Text('Kupac više nema nalog'),
+        ),
+      );
+    }
+    return Card(
+      child: ListTile(
+        leading: const Icon(
+          Icons.person_outline,
+          color: AppColors.lightPrimary,
+        ),
+        title: Text(
+          buyer.name,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        subtitle: Text(
+          [buyer.email, if (buyer.city.isNotEmpty) buyer.city].join(' · '),
+        ),
+      ),
+    );
+  }
+}
+
+// Dugmad proizvođača prema trenutnom statusu porudžbine.
+class _SellerActions extends StatefulWidget {
+  const _SellerActions({required this.order});
+
+  final OrderModel order;
+
+  @override
+  State<_SellerActions> createState() => _SellerActionsState();
+}
+
+class _SellerActionsState extends State<_SellerActions> {
+  bool _isLoading = false;
+
+  Future<void> _setStatus(OrderStatus status, String message) async {
+    setState(() => _isLoading = true);
+    await context.read<OrderProvider>().updateStatus(widget.order.id, status);
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    AppFunctions.showSnackBar(context, message);
+  }
+
+  // Lager se umanjuje tek kad proizvođač prihvati porudžbinu.
+  Future<void> _accept() async {
+    final products = context.read<ProductsProvider>();
+    final problem = products.stockProblem(widget.order.items);
+    if (problem != null) {
+      await AppFunctions.showErrorDialog(
+        context: context,
+        title: 'Nema dovoljno na lageru',
+        message: '$problem Porudžbina ostaje nova.',
+      );
+      return;
+    }
+    setState(() => _isLoading = true);
+    for (final item in widget.order.items) {
+      await products.decreaseQuantity(item.productId, item.quantity);
+    }
+    if (!mounted) return;
+    await _setStatus(OrderStatus.accepted, 'Porudžbina je prihvaćena');
+  }
+
+  Future<void> _reject() async {
+    final confirmed = await AppFunctions.showConfirmDialog(
+      context: context,
+      title: 'Odbij porudžbinu',
+      message: 'Da li ste sigurni da želite da odbijete ovu porudžbinu?',
+    );
+    if (!confirmed || !mounted) return;
+    await _setStatus(OrderStatus.rejected, 'Porudžbina je odbijena');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? content = switch (widget.order.status) {
+      OrderStatus.newOrder => Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _isLoading ? null : _reject,
+              icon: const Icon(Icons.close),
+              label: const Text('Odbij'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: const BorderSide(color: AppColors.error),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: PrimaryButton(
+              label: 'Prihvati',
+              icon: Icons.check,
+              isLoading: _isLoading,
+              onPressed: _accept,
+            ),
+          ),
+        ],
+      ),
+      OrderStatus.accepted => PrimaryButton(
+        label: 'Označi kao spremno',
+        icon: Icons.inventory_outlined,
+        isLoading: _isLoading,
+        onPressed: () => _setStatus(OrderStatus.ready, 'Porudžbina je spremna'),
+      ),
+      OrderStatus.ready => PrimaryButton(
+        label: 'Završi porudžbinu',
+        icon: Icons.done_all,
+        isLoading: _isLoading,
+        onPressed: () =>
+            _setStatus(OrderStatus.completed, 'Porudžbina je završena'),
+      ),
+      OrderStatus.completed || OrderStatus.rejected => null,
+    };
+    if (content == null) return const SizedBox.shrink();
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: content,
       ),
     );
   }

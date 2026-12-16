@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sa_salasa/data/sample_data.dart';
 import 'package:sa_salasa/models/salas_model.dart';
 import 'package:sa_salasa/models/user_model.dart';
+import 'package:sa_salasa/services/id_generator.dart';
 
 class SalasProvider with ChangeNotifier {
   final List<SalasModel> _salasi = List.of(SampleData.salasi);
@@ -74,7 +75,7 @@ class SalasProvider with ChangeNotifier {
     double? longitude,
   }) async {
     final salas = SalasModel(
-      id: 's${DateTime.now().microsecondsSinceEpoch}',
+      id: IdGenerator.next('s'),
       ownerId: ownerId,
       name: name.trim(),
       description: description.trim(),

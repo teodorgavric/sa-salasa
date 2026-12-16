@@ -3,6 +3,7 @@ import 'package:sa_salasa/models/cart_item_model.dart';
 import 'package:sa_salasa/models/order_model.dart';
 import 'package:sa_salasa/models/product_model.dart';
 import 'package:sa_salasa/providers/products_provider.dart';
+import 'package:sa_salasa/services/id_generator.dart';
 
 class CartProvider with ChangeNotifier {
   // Ključ je id proizvoda.
@@ -37,7 +38,7 @@ class CartProvider with ChangeNotifier {
     _items[product.id] =
         existing?.copyWith(quantity: newQuantity) ??
         CartItemModel(
-          id: 'c${DateTime.now().microsecondsSinceEpoch}',
+          id: IdGenerator.next('c'),
           productId: product.id,
           quantity: newQuantity,
         );

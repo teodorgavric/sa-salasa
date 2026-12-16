@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/data/sample_data.dart';
 import 'package:sa_salasa/models/category_model.dart';
+import 'package:sa_salasa/models/order_model.dart';
 import 'package:sa_salasa/models/product_model.dart';
+import 'package:sa_salasa/services/id_generator.dart';
 
 class ProductsProvider with ChangeNotifier {
   final List<ProductModel> _products = List.of(SampleData.products);
@@ -71,7 +73,7 @@ class ProductsProvider with ChangeNotifier {
     String imageUrl = '',
   }) async {
     final product = ProductModel(
-      id: 'p${DateTime.now().microsecondsSinceEpoch}',
+      id: IdGenerator.next('p'),
       salasId: salasId,
       name: name.trim(),
       category: category,
@@ -97,6 +99,21 @@ class ProductsProvider with ChangeNotifier {
   Future<void> deleteProduct(String productId) async {
     _products.removeWhere((p) => p.id == productId);
     notifyListeners();
+  }
+
+  // Poruka za prvu stavku za koju nema dovoljno na lageru; null ako ima svega.
+  String? stockProblem(List<OrderItem> items) {
+    for (final item in items) {
+      final product = findById(item.productId);
+      if (product == null) {
+        return '"${item.productName}" više nije u ponudi.';
+      }
+      if (product.quantity < item.quantity) {
+        return 'Nema dovoljno proizvoda "${product.name}": traženo '
+            '${item.quantity}, na stanju ${product.quantity}.';
+      }
+    }
+    return null;
   }
 
   // Umanjuje stanje posle porudžbine; ne ide ispod nule.

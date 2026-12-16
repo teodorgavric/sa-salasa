@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/data/sample_data.dart';
 import 'package:sa_salasa/models/user_model.dart';
+import 'package:sa_salasa/services/id_generator.dart';
 
 class UserProvider with ChangeNotifier {
   final List<UserModel> _users = List.of(SampleData.users);
@@ -55,7 +56,7 @@ class UserProvider with ChangeNotifier {
       return 'Nalog sa ovom email adresom već postoji.';
     }
     final user = UserModel(
-      id: 'u${DateTime.now().microsecondsSinceEpoch}',
+      id: IdGenerator.next('u'),
       name: name.trim(),
       email: email.trim().toLowerCase(),
       city: city.trim(),
