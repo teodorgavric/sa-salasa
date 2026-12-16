@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/models/cart_item_model.dart';
+import 'package:sa_salasa/models/order_model.dart';
 import 'package:sa_salasa/models/product_model.dart';
 import 'package:sa_salasa/providers/products_provider.dart';
 
@@ -79,6 +80,39 @@ class CartProvider with ChangeNotifier {
     _items.clear();
     _cartSalasId = null;
     notifyListeners();
+  }
+
+  // Poruka ako stavka ne može da se poruči (uklonjena, rasprodata,
+  // ili je u korpi više nego na lageru); inače null.
+  String? itemWarning(CartItemModel item, ProductsProvider productsProvider) {
+    final product = productsProvider.findById(item.productId);
+    if (product == null) return 'Proizvod više nije u ponudi.';
+    if (product.isSoldOut) return 'Proizvod je u međuvremenu rasprodat.';
+    if (item.quantity > product.quantity) {
+      return 'Na stanju je samo ${product.quantity}. Smanjite količinu.';
+    }
+    return null;
+  }
+
+  bool hasWarnings(ProductsProvider productsProvider) =>
+      _items.values.any((item) => itemWarning(item, productsProvider) != null);
+
+  // Stavke porudžbine sa trenutnim nazivom i cenom proizvoda.
+  List<OrderItem> toOrderItems(ProductsProvider productsProvider) {
+    final result = <OrderItem>[];
+    for (final item in _items.values) {
+      final product = productsProvider.findById(item.productId);
+      if (product == null) continue;
+      result.add(
+        OrderItem(
+          productId: product.id,
+          productName: product.name,
+          price: product.price,
+          quantity: item.quantity,
+        ),
+      );
+    }
+    return result;
   }
 
   double getTotal(ProductsProvider productsProvider) {

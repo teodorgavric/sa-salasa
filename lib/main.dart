@@ -10,7 +10,11 @@ import 'package:sa_salasa/providers/user_provider.dart';
 import 'package:sa_salasa/screens/auth/forgot_password_screen.dart';
 import 'package:sa_salasa/screens/auth/login_screen.dart';
 import 'package:sa_salasa/screens/auth/register_screen.dart';
+import 'package:sa_salasa/screens/cart/checkout_screen.dart';
+import 'package:sa_salasa/screens/inner_screen/edit_profile_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/map_screen.dart';
+import 'package:sa_salasa/screens/inner_screen/orders/order_details_screen.dart';
+import 'package:sa_salasa/screens/inner_screen/orders/orders_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/product_details_screen.dart';
 import 'package:sa_salasa/screens/inner_screen/salas_details_screen.dart';
 import 'package:sa_salasa/screens/root_screen.dart';
@@ -48,6 +52,10 @@ class MyApp extends StatelessWidget {
               const ProductDetailsScreen(),
           SalasDetailsScreen.routeName: (context) => const SalasDetailsScreen(),
           MapScreen.routeName: (context) => const MapScreen(),
+          CheckoutScreen.routeName: (context) => const CheckoutScreen(),
+          OrdersScreen.routeName: (context) => const OrdersScreen(),
+          OrderDetailsScreen.routeName: (context) => const OrderDetailsScreen(),
+          EditProfileScreen.routeName: (context) => const EditProfileScreen(),
           // Argument je id kategorije (ili null).
           SearchScreen.routeName: (context) => SearchScreen(
             initialCategory:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/consts/app_colors.dart';
+import 'package:sa_salasa/consts/app_constants.dart';
 import 'package:sa_salasa/models/salas_model.dart';
 import 'package:sa_salasa/widgets/subtitle_text.dart';
 import 'package:sa_salasa/widgets/title_text.dart';
@@ -15,12 +16,6 @@ class SalasCard extends StatelessWidget {
   final SalasModel salas;
   final int productCount;
   final VoidCallback? onTap;
-
-  String get _productLabel {
-    // 1, 21, 31... proizvod; ostalo proizvoda (11 je izuzetak).
-    final isSingular = productCount % 10 == 1 && productCount % 100 != 11;
-    return '$productCount ${isSingular ? 'proizvod' : 'proizvoda'}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +60,8 @@ class SalasCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Flexible(
                           child: SubtitleTextWidget(
-                            label: '${salas.city} · $_productLabel',
+                            label:
+                                '${salas.city} · ${AppConstants.plural(productCount, 'proizvod', 'proizvoda', 'proizvoda')}',
                             fontSize: 13,
                             maxLines: 1,
                           ),

@@ -1,10 +1,10 @@
-import 'package:fancy_shimmer_image/fancy_shimmer_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sa_salasa/consts/app_colors.dart';
 import 'package:sa_salasa/consts/app_constants.dart';
 import 'package:sa_salasa/models/category_model.dart';
 import 'package:sa_salasa/models/product_model.dart';
+import 'package:sa_salasa/widgets/products/product_image.dart';
 import 'package:sa_salasa/providers/cart_provider.dart';
 import 'package:sa_salasa/providers/products_provider.dart';
 import 'package:sa_salasa/providers/salas_provider.dart';
@@ -92,7 +92,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          _LargeImage(product: product),
+          AspectRatio(
+            aspectRatio: 4 / 3,
+            child: ProductImage(product: product, iconSize: 96),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             child: Column(
@@ -214,40 +217,6 @@ class _AddToCartBar extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _LargeImage extends StatelessWidget {
-  const _LargeImage({required this.product});
-
-  final ProductModel product;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: AppColors.creamCard,
-      child: Center(
-        child: Icon(
-          CategoryModel.iconFor(product.category),
-          size: 96,
-          color: AppColors.lightPrimary.withValues(alpha: 0.6),
-        ),
-      ),
-    );
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: product.imageUrl.isEmpty
-          ? placeholder
-          : LayoutBuilder(
-              builder: (context, constraints) => FancyShimmerImage(
-                imageUrl: product.imageUrl,
-                width: constraints.maxWidth,
-                height: constraints.maxHeight,
-                boxFit: BoxFit.cover,
-                errorWidget: placeholder,
-              ),
-            ),
     );
   }
 }

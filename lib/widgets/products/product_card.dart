@@ -1,9 +1,8 @@
-import 'package:fancy_shimmer_image/fancy_shimmer_image.dart';
 import 'package:flutter/material.dart';
 import 'package:sa_salasa/consts/app_colors.dart';
 import 'package:sa_salasa/consts/app_constants.dart';
-import 'package:sa_salasa/models/category_model.dart';
 import 'package:sa_salasa/models/product_model.dart';
+import 'package:sa_salasa/widgets/products/product_image.dart';
 import 'package:sa_salasa/widgets/subtitle_text.dart';
 import 'package:sa_salasa/widgets/title_text.dart';
 
@@ -32,7 +31,7 @@ class ProductCard extends StatelessWidget {
             final image = Stack(
               fit: StackFit.expand,
               children: [
-                _ProductImage(product: product),
+                ProductImage(product: product),
                 if (product.isSoldOut)
                   const Positioned(top: 8, left: 8, child: _SoldOutLabel()),
               ],
@@ -72,38 +71,6 @@ class ProductCard extends StatelessWidget {
             maxLines: 1,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProductImage extends StatelessWidget {
-  const _ProductImage({required this.product});
-
-  final ProductModel product;
-
-  @override
-  Widget build(BuildContext context) {
-    final placeholder = ColoredBox(
-      color: AppColors.creamCard,
-      child: Center(
-        child: Icon(
-          CategoryModel.iconFor(product.category),
-          size: 48,
-          color: AppColors.lightPrimary.withValues(alpha: 0.6),
-        ),
-      ),
-    );
-    if (product.imageUrl.isEmpty) return placeholder;
-
-    // FancyShimmerImage traži konkretne dimenzije.
-    return LayoutBuilder(
-      builder: (context, constraints) => FancyShimmerImage(
-        imageUrl: product.imageUrl,
-        width: constraints.maxWidth,
-        height: constraints.maxHeight,
-        boxFit: BoxFit.cover,
-        errorWidget: placeholder,
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sa_salasa/providers/cart_provider.dart';
-import 'package:sa_salasa/screens/cart_screen.dart';
+import 'package:sa_salasa/screens/cart/cart_screen.dart';
 import 'package:sa_salasa/screens/home_screen.dart';
 import 'package:sa_salasa/screens/profile_screen.dart';
 import 'package:sa_salasa/screens/search_screen.dart';
@@ -10,6 +10,13 @@ class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
 
   static const routeName = '/root';
+
+  static const int homeTab = 0;
+
+  // Prebacuje na tab iz ekrana unutar RootScreen-a (npr. iz prazne korpe).
+  static void goToTab(BuildContext context, int index) {
+    context.findAncestorStateOfType<_RootScreenState>()?._onTabSelected(index);
+  }
 
   @override
   State<RootScreen> createState() => _RootScreenState();
